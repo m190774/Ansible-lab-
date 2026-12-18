@@ -7,12 +7,12 @@
     mode: '0755'
 - name: template mongodb config file
   ansible.builtin.template:
-    src: mongodb.conf.j2
+    src: mongod.conf.j2
     dest: "{{mongodb_config_path}}"
     owner: root
     group: root 
     mode: '0644'    
-    notify: Restart Mongodb
+  notify: Restart Mongodb
 - name: check if mongodb.js file exists
   stat:
     path: /root/mongodb.js

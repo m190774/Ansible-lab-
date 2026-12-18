@@ -1,58 +1,62 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for webserver
-- name: install node.js and npm
+- name: Ensure nodejs is installed (npm bundled with NodeSource)
   ansible.builtin.apt:
     pkg:
       - nodejs
-      - npm
-  state: present
+    state: present
 
 - name: create the app directory
   ansible.builtin.file:
-    path: "/{{app_dir}}"
+    path: "/{{ app_dir }}"
     state: directory
-    owner: "{{ user[0].name }}"
-    group: "{ user[0].group }"
+    owner: "{{ users[0].name }}"
+    group: "{{ users[0].group }}"
     mode: '0755'
 
-- name: install npm packeges
+- name: install npm packages
   ansible.builtin.npm:
     name: "{{ item }}"
-    globel: yes 
-
-  loop: "{{npm}}"
+    global: true
+  loop: "{{ npm_packages }}"
 
 - name: create react app
   ansible.builtin.command:
-    cdm: "npx create-react-app {{app_name}}"
-    chdir: "/{{app_dir }}"
-  args:
+    cmd: "npx create-react-app {{ app_name }}"
+    chdir: "/{{ app_dir }}"
     creates: "/{{ app_dir }}/{{ app_name }}"
 
 - name: configure react app to listen on 0.0.0.0
   ansible.builtin.lineinfile:
-    path: "/{{ app_dir }}/{{app_name}/.env}"
+    path: "/{{ app_dir }}/{{ app_name }}/.env"
     line: "HOST=0.0.0.0"
-    create: yes
+    create: true
 
-- name: deploy custom page
+- name: deploy custom App.css
   ansible.builtin.copy:
-    src : App.css
+    src: App.css
     dest: "/{{ app_dir }}/{{ app_name }}/src/App.css"
-    mode : '0644'
-  when: deploy_custom_page
+    mode: '0644'
+  when: deploy_custom_page | bool
 
-- name: Deploy custom page
+- name: deploy custom App.js
   ansible.builtin.template:
-    src : App.js.j2
+    src: App.js.j2
     dest: "/{{ app_dir }}/{{ app_name }}/src/App.js"
-    mode : '0644'
-    veriable_start_string: "{[%]"
-    veriable_end_string: "%]}"
-  when: deploy_custom_page
+    mode: '0644'
+    variable_start_string: "{[%"
+    variable_end_string: "%]}"
+  when: deploy_custom_page | bool
 
-- name: Start the Development server
+- name: Check if pm2 app is already running
+  ansible.builtin.shell: "pm2 describe {{ app_name | default('mern-web') }} >/dev/null 2>&1"
+  register: pm2_check
+  failed_when: false
+  changed_when: false
+
+- name: Start the Development server with pm2
   ansible.builtin.command:
-    cmd: pm2 start npm  -- start --watch
-    chdir: "/{{ app_dir }}/{{ app_name }}"    
+    cmd: "pm2 start npm --name {{ app_name | default('mern-web') }} -- start --watch"
+    chdir: "/{{ app_dir }}/{{ app_name }}"
+  when: pm2_check.rc != 0

@@ -1,3 +1,8 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# defaults file for dbserver
+mongodb_version: "7.0"
+mongodb_data_path: /var/lib/mongodb
+mongodb_config_path: /etc/mongod.conf
+mongodb_port: 27017
+mongodb_bind_ip: 127.0.0.1
+mongodb_root_username: admin
+mongodb_root_password: changeme

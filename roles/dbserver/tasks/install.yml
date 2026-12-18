@@ -1,38 +1,47 @@
 - name: install python
-  apt:
+  ansible.builtin.apt:
     name: python3-pip
     state: present
 
-- name: allow pip 
+- name: allow pip
   ansible.builtin.file:
-  path: /usr/lib/python3/EXTERNALLY-MANAGED
-  state: absent
+    path: /usr/lib/python3/EXTERNALLY-MANAGED
+    state: absent
 
 - name: install pymongo
-  pip:
-    name: "{{item}}"
+  ansible.builtin.pip:
+    name: "{{ item }}"
     state: latest
     executable: pip3
   loop:
     - pymongo
     - configparser
-  
+
 - name: add mongodb repo using deb822_repository
   ansible.builtin.deb822_repository:
     name: mongodb
-    type: deb
+    types:
+      - deb
     uris: https://repo.mongodb.org/apt/ubuntu
-    components: [multiverse]
-    arch: [amd64, arm64]
-    suite: "{{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }}"
+    components:
+      - multiverse
+    architectures:
+      - amd64
+      - arm64
+    suites: "{{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }}"
     signed_by: "https://www.mongodb.org/static/pgp/server-{{ mongodb_version }}.asc"
 
-- name: update apt 
-  ansible.builtin.apt: 
+- name: update apt
+  ansible.builtin.apt:
     update_cache: true
 
+- name: install mongodb-org
+  ansible.builtin.apt:
+    name: mongodb-org
+    state: present
+
 - name: enable and start mongodb service
-  ansible.builtin.services:
-    name: mongodb
+  ansible.builtin.service:
+    name: mongod
     state: started
-    enabled: true    
+    enabled: true

@@ -1,10 +1,10 @@
 ---
-- name: install some comman packages
+- name: install some common packages
   become: true
   hosts: all
   gather_facts: true
   roles:
-    - comman
+    - common
 
 - name: install the webserver
   become: true

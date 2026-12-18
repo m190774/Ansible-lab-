@@ -14,11 +14,14 @@
 
 - name: generate local key pair
   community.crypto.openssh_keypair:
-    path: "{{ item_path }}"
-  loop: "{{users}}"
+    path: "{{ item.path }}"
+    attributes: ""
+  loop: "{{ users }}"
   delegate_to: localhost
+  run_once: true
   become: false
-
+  vars:
+    ansible_become: false
 - name: add group 
   ansible.builtin.group:
     name: "{{ item.group }}"
