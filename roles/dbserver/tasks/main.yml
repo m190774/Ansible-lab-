@@ -1,0 +1,9 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for dbserver
+- name: installation taskes 
+  include_tasks: install.yml
+   
+- name: config taskes 
+  include_tasks: configure.yml 
+  

@@ -1,0 +1,41 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for common
+- name: Update apt cache and upgrade packages
+  ansible.builtin.apt:
+    name: '*'
+    state: latest
+    update_cache: true
+
+- name: Install common packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: generate local key pair
+  community.crypto.openssh_keypair:
+    path: "{{ item_path }}"
+  loop: "{{users}}"
+  delegate_to: localhost
+  become: false
+
+- name: add group 
+  ansible.builtin.group:
+    name: "{{ item.group }}"
+    state: "{{item.state}}"
+  loop: "{{ users }}"
+
+- name: add users to group
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    group: "{{ item.group }}"
+    state: "{{ item.state }}"
+    comment: "{{ item.name }} user"
+  loop: "{{ users }}"
+
+- name: add authorized  key
+  ansible.builtin.authorized_key:
+    user: "{{ item.name }}"
+    state: present
+    key: "{{ lookup('file', item.key ~'.pub') }}"
+  loop: "{{ users }}"

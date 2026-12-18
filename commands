@@ -1,0 +1,8 @@
+multipass launch -n webserver --cloud-init ansible-multipass.yaml --cpus 4 --memory 2G --disk 10G
+multipass launch -n dbserver --cloud-init ansible-multipass.yaml --cpus 4 --memory 2G --disk 10G
+multipass launch -n dbserver --cloud-init ansible-multipass.yaml  --disk 10G
+
+
+lxc launch ubuntu:22.04 webserver
+lxc launch ubuntu:22.04 dbserver
+lxc list
